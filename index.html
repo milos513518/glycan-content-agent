@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glycan Bio-Age Content Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .selection-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .dropdown-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-color: #6366f1;
+        }
+
+        .dropdown-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:focus {
+            border-color: #6366f1;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .prompt-section {
+            margin-top: 30px;
+        }
+
+        .prompt-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            border-color: #6366f1;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            padding: 18px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-left: 5px solid #6366f1;
+            display: none;
+        }
+
+        .result-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .result-content {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: loading 1s infinite;
+        }
+
+        @keyframes loading {
+            0% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+            100% { content: '.'; }
+        }
+
+        .sample-prompts {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .sample-prompts h4 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .sample-prompt {
+            background: white;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #ddd;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .sample-prompt:hover {
+            background: #f8f9fa;
+            border-color: #6366f1;
+            transform: translateX(5px);
+        }
+
+        .target-audience-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .audience-tag {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .audience-tag:hover {
+            background: #4338ca;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .format-description {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .selection-area {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .target-audience-tags {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Glycan Bio-Age Content Agent</h1>
+            <p>AI-powered content creation for biological age testing science</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="selection-area">
+                <div class="dropdown-section">
+                    <h3>📊 Content Format</h3>
+                    <select id="contentFormat">
+                        <option value="">Select Output Format</option>
+                        <option value="tweet">Tweet (280 characters)</option>
+                        <option value="linkedin">LinkedIn Post (Professional)</option>
+                        <option value="reddit">Reddit Post (Casual & Detailed)</option>
+                        <option value="newsletter">Newsletter (Scientific)</option>
+                        <option value="video10sec">10 Second Video Script</option>
+                        <option value="video10min">10 Minute Video Script</option>
+                        <option value="email">Professional Email</option>
+                        <option value="blog">Blog Post Outline</option>
+                    </select>
+                    <div class="format-description" id="formatDescription">
+                        Select a format to see specifications
+                    </div>
+                </div>
+                
+                <div class="dropdown-section">
+                    <h3>🎯 Target Audience</h3>
+                    <div class="target-audience-tags">
+                        <div class="audience-tag" onclick="selectAudience('psychotherapist')">🧠 Psychotherapists</div>
+                        <div class="audience-tag" onclick="selectAudience('strength-trainer')">💪 Strength Trainers</div>
+                        <div class="audience-tag" onclick="selectAudience('nutritionist')">🥗 Nutritionists</div>
+                        <div class="audience-tag" onclick="selectAudience('physician')">👨‍⚕️ Physicians</div>
+                        <div class="audience-tag" onclick="selectAudience('wellness-coach')">🌟 Wellness Coaches</div>
+                        <div class="audience-tag" onclick="selectAudience('researcher')">🔬 Researchers</div>
+                        <div class="audience-tag" onclick="selectAudience('biohacker')">⚡ Biohackers</div>
+                        <div class="audience-tag" onclick="selectAudience('anti-aging')">🧴 Anti-Aging Practitioners</div>
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.9em; color: #666;">
+                        <strong>Selected:</strong> <span id="selectedAudience">None selected</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="prompt-section">
+                <h3>💭 Content Prompt</h3>
+                <textarea id="userPrompt" placeholder="Describe what you want to communicate about glycan biological age testing. Focus on benefits, use cases, or scientific insights relevant to your target audience."></textarea>
+                
+                <div class="sample-prompts" id="samplePromptsSection" style="display: none;">
+                    <h4>Sample Prompts for this Audience:</h4>
+                    <div id="samplePromptsList"></div>
+                </div>
+            </div>
+            
+            <button class="generate-btn" onclick="generateContent()">
+                🚀 Generate Targeted Content
+            </button>
+            
+            <div class="result-section" id="resultSection">
+                <h3>Generated Content</h3>
+                <div class="result-content" id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedAudienceType = '';
+
+        // Mock knowledge library based on glycan biological age testing
+        const knowledgeLibrary = {
+            psychotherapist: {
+                focus: "Treatment effectiveness tracking, client progress measurement, therapy outcome validation",
+                keyPoints: [
+                    "Glycan analysis provides objective biological age markers to track therapy effectiveness",
+                    "Clients show measurable biological age improvements with successful interventions",
+                    "Scientific backing enhances therapist credibility and client trust",
+                    "Quantifiable results support premium pricing for specialized programs",
+                    "Biological age data helps customize treatment protocols"
+                ],
+                benefits: "Enhanced reputation, better client outcomes, premium service positioning"
+            },
+            'strength-trainer': {
+                focus: "Training effectiveness, recovery optimization, performance measurement, client motivation",
+                keyPoints: [
+                    "Glycan testing reveals cellular recovery and adaptation to training stress",
+                    "Track biological age improvements as clients get stronger and fitter",
+                    "Optimize training periodization based on biological age markers",
+                    "Demonstrate training program effectiveness with hard data",
+                    "Motivate clients with measurable anti-aging results"
+                ],
+                benefits: "Data-driven training programs, improved client retention, competitive differentiation"
+            },
+            nutritionist: {
+                focus: "Dietary intervention validation, metabolic health assessment, personalized nutrition",
+                keyPoints: [
+                    "Glycan patterns reflect metabolic health and dietary intervention success",
+                    "Personalize nutrition protocols based on individual biological age markers",
+                    "Track cellular health improvements from nutritional changes",
+                    "Validate supplement and dietary recommendations with objective data",
+                    "Early detection of metabolic dysfunction through glycan analysis"
+                ],
+                benefits: "Evidence-based nutrition counseling, improved client outcomes, scientific credibility"
+            },
+            physician: {
+                focus: "Preventive medicine, early disease detection, patient health monitoring",
+                keyPoints: [
+                    "Glycan biomarkers provide early indicators of age-related disease risk",
+                    "Monitor patient health trends beyond traditional blood markers",
+                    "Personalize preventive medicine strategies based on biological age",
+                    "Track treatment effectiveness for chronic disease management",
+                    "Identify patients at risk before symptoms appear"
+                ],
+                benefits: "Enhanced preventive care, early intervention opportunities, improved patient outcomes"
+            },
+            'wellness-coach': {
+                focus: "Holistic health assessment, lifestyle intervention tracking, client motivation",
+                keyPoints: [
+                    "Comprehensive biological age assessment supports holistic health approach",
+                    "Track effectiveness of lifestyle interventions on cellular health",
+                    "Motivate clients with measurable wellness improvements",
+                    "Integrate glycan testing into comprehensive wellness programs",
+                    "Demonstrate value of holistic health approaches with scientific data"
+                ],
+                benefits: "Comprehensive wellness assessment, improved client engagement, premium service positioning"
+            },
+            researcher: {
+                focus: "Novel biomarkers, research applications, scientific validation",
+                keyPoints: [
+                    "Glycan analysis provides novel biomarkers for aging research",
+                    "High-throughput analysis capabilities for large-scale studies",
+                    "Correlation with traditional aging markers and health outcomes",
+                    "Potential applications in longevity and anti-aging research",
+                    "Advanced analytical methods for glycan characterization"
+                ],
+                benefits: "Novel research opportunities, grant funding potential, publication opportunities"
+            },
+            biohacker: {
+                focus: "Self-optimization, quantified self, experimental validation",
+                keyPoints: [
+                    "Precise biological age measurement for self-optimization tracking",
+                    "Validate biohacking interventions with objective cellular markers",
+                    "Track effectiveness of supplements, devices, and lifestyle changes",
+                    "Personalized optimization based on individual glycan profiles",
+                    "Advanced biomarker beyond basic health metrics"
+                ],
+                benefits: "Precise self-optimization tracking, intervention validation, cutting-edge health metrics"
+            },
+            'anti-aging': {
+                focus: "Treatment efficacy, client results, scientific credibility",
+                keyPoints: [
+                    "Objective measurement of anti-aging treatment effectiveness",
+                    "Track cellular age reversal with precise glycan biomarkers",
+                    "Scientific validation for anti-aging protocols and procedures",
+                    "Demonstrate treatment value with measurable results",
+                    "Personalize anti-aging strategies based on individual profiles"
+                ],
+                benefits: "Treatment validation, enhanced credibility, improved client results"
+            }
+        };
+
+        // Sample prompts for each audience
+        const samplePrompts = {
+            psychotherapist: [
+                "How can glycan testing validate therapy effectiveness for trauma clients?",
+                "Explain how biological age measurement enhances psychotherapy outcomes",
+                "Create content about tracking client progress with glycan biomarkers",
+                "How does stress reduction therapy impact biological age?",
+                "Ways glycan testing can improve therapist reputation and credibility"
+            ],
+            'strength-trainer': [
+                "How glycan testing optimizes strength training programs",
+                "Track muscle recovery and adaptation with biological age markers",
+                "Demonstrate training effectiveness beyond physical measurements",
+                "Motivate clients with anti-aging benefits of strength training",
+                "Personalize workout intensity based on biological age data"
+            ],
+            nutritionist: [
+                "Validate dietary interventions with glycan biological age testing",
+                "How nutrition affects cellular aging and glycan patterns",
+                "Personalized nutrition based on individual glycan profiles",
+                "Track metabolic health improvements with glycan biomarkers",
+                "Early detection of metabolic dysfunction through glycan analysis"
+            ],
+            physician: [
+                "Glycan biomarkers for preventive medicine and early disease detection",
+                "Integrate biological age testing into routine patient care",
+                "Monitor chronic disease progression with glycan analysis",
+                "Personalized medicine approaches using glycan data",
+                "Risk stratification using biological age markers"
+            ],
+            'wellness-coach': [
+                "Comprehensive wellness assessment using glycan testing",
+                "Track lifestyle intervention effectiveness with biological age",
+                "Motivate clients with measurable wellness improvements",
+                "Integrate glycan testing into holistic health programs",
+                "Demonstrate value of wellness coaching with scientific data"
+            ],
+            researcher: [
+                "Novel glycan biomarkers for aging research applications",
+                "Research opportunities in biological age measurement",
+                "Correlation studies between glycans and health outcomes",
+                "High-throughput glycan analysis for population studies",
+                "Grant funding opportunities for glycan aging research"
+            ],
+            biohacker: [
+                "Advanced biomarkers for self-optimization tracking",
+                "Validate biohacking interventions with glycan testing",
+                "Track supplement and device effectiveness on cellular aging",
+                "Personalized biohacking based on glycan profiles",
+                "Cutting-edge health metrics beyond basic bloodwork"
+            ],
+            'anti-aging': [
+                "Measure anti-aging treatment effectiveness with glycan testing",
+                "Track cellular age reversal in anti-aging protocols",
+                "Scientific validation for anti-aging procedures",
+                "Demonstrate treatment ROI with biological age data",
+                "Personalize anti-aging strategies using glycan analysis"
+            ]
+        };
+
+        // Format descriptions
+        const formatDescriptions = {
+            tweet: "Max 280 characters, engaging hooks, relevant hashtags like #BiologicalAge #Glycans #AntiAging",
+            linkedin: "Professional tone, 1-3 paragraphs, industry insights with data points and credible sources",
+            reddit: "Conversational tone, detailed explanation, community-focused discussion starter",
+            newsletter: "Scientific newsletter format with research citations, data analysis, and industry implications",
+            video10sec: "Punchy script for 10-second video, 25-30 words maximum, high-impact message",
+            video10min: "Comprehensive script with introduction, main points, and conclusion with timing markers",
+            email: "Professional email with clear subject line, value proposition, and call-to-action",
+            blog: "Detailed blog post outline with headers, key points, and supporting research citations"
+        };
+
+        function selectAudience(audienceType) {
+            selectedAudienceType = audienceType;
+            document.getElementById('selectedAudience').textContent = audienceType.replace('-', ' ').toUpperCase();
+            
+            // Update sample prompts
+            updateSamplePrompts(audienceType);
+            
+            // Highlight selected tag
+            document.querySelectorAll('.audience-tag').forEach(tag => {
+                tag.style.background = '#e0e7ff';
+                tag.style.color = '#4338ca';
+            });
+            event.target.style.background = '#4338ca';
+            event.target.style.color = 'white';
+            
+            // Auto-populate with first sample prompt
+            if (samplePrompts[audienceType] && samplePrompts[audienceType].length > 0) {
+                document.getElementById('userPrompt').value = samplePrompts[audienceType][0];
+            }
+        }
+
+        function updateSamplePrompts(audienceType) {
+            const samplePromptsSection = document.getElementById('samplePromptsSection');
+            const samplePromptsList = document.getElementById('samplePromptsList');
+            
+            if (audienceType && samplePrompts[audienceType]) {
+                samplePromptsSection.style.display = 'block';
+                samplePromptsList.innerHTML = '';
+                
+                samplePrompts[audienceType].forEach(prompt => {
+                    const promptDiv = document.createElement('div');
+                    promptDiv.className = 'sample-prompt';
+                    promptDiv.textContent = prompt;
+                    promptDiv.onclick = () => {
+                        document.getElementById('userPrompt').value = prompt;
+                        document.getElementById('userPrompt').focus();
+                    };
+                    samplePromptsList.appendChild(promptDiv);
+                });
+            } else {
+                samplePromptsSection.style.display = 'none';
+            }
+        }
+
+        // Update format description
+        document.getElementById('contentFormat').addEventListener('change', function() {
+            const format = this.value;
+            const description = document.getElementById('formatDescription');
+            
+            if (format && formatDescriptions[format]) {
+                description.textContent = formatDescriptions[format];
+                description.style.color = '#4338ca';
+            } else {
+                description.textContent = 'Select a format to see specifications';
+                description.style.color = '#666';
+            }
+        });
+
+        function generateMockContent(audience, format, prompt) {
+            const audienceData = knowledgeLibrary[audience];
+            
+            const mockResponses = {
+                tweet: `🧬 New breakthrough: Glycan testing reveals your TRUE biological age! ${audienceData?.keyPoints[0] || 'Track cellular health with precision science.'} Perfect for ${audience.replace('-', ' ')} professionals. #GlycanTesting #BiologicalAge #${audience.replace('-', '')}`,
+                
+                linkedin: `🔬 The Science of Biological Age Testing for ${audience.replace('-', ' ').toUpperCase()} Professionals
+
+${audienceData?.keyPoints[0] || 'Glycan analysis provides unprecedented insights into cellular aging.'}
+
+Key applications:
+• ${audienceData?.keyPoints[1] || 'Enhanced treatment protocols'}
+• ${audienceData?.keyPoints[2] || 'Improved client outcomes'}
+• ${audienceData?.keyPoints[3] || 'Scientific validation'}
+
+${audienceData?.benefits || 'Transform your practice with cutting-edge biological age assessment.'}
+
+What are your thoughts on integrating glycan testing into professional practice? 
+
+#BiologicalAge #GlycanTesting #${audience.replace('-', '')} #PrecisionMedicine`,
+
+                reddit: `Fellow ${audience.replace('-', ' ')}s, have you heard about glycan testing for biological age? 🤔
+
+I've been diving deep into this science and it's pretty fascinating. Basically, ${audienceData?.keyPoints[0]?.toLowerCase() || 'glycan patterns can reveal cellular aging processes'}.
+
+What caught my attention: ${audienceData?.keyPoints[1] || 'The precision and actionable insights this provides'}
+
+For our field specifically, this could mean ${audienceData?.benefits?.toLowerCase() || 'better client outcomes and enhanced credibility'}.
+
+Anyone else exploring this? Would love to hear your thoughts or experiences!`,
+
+                newsletter: `SUBJECT: Breakthrough in Biological Age Assessment - Implications for ${audience.replace('-', ' ').toUpperCase()} Practice
+
+EXECUTIVE SUMMARY:
+Recent advances in glycan-based biological age testing offer unprecedented opportunities for ${audience.replace('-', ' ')} professionals to enhance practice outcomes and client satisfaction.
+
+KEY FINDINGS:
+• ${audienceData?.keyPoints[0] || 'Glycan analysis provides precise biological age measurement'}
+• ${audienceData?.keyPoints[1] || 'Clinical applications demonstrate significant value'}
+• ${audienceData?.keyPoints[2] || 'Integration enhances professional credibility'}
+
+PROFESSIONAL IMPLICATIONS:
+${audienceData?.benefits || 'Enhanced practice capabilities and improved client outcomes'}
+
+RESEARCH CITATIONS:
+[Multiple peer-reviewed studies on glycan biomarkers and biological aging]`,
+
+                video10sec: `Revolutionary glycan testing reveals your TRUE biological age! ${audience.replace('-', ' ')} professionals: transform your practice with precision science!`,
+
+                video10min: `[0:00-0:30] INTRO: Biological Age Revolution
+Welcome to the future of ${audience.replace('-', ' ')} practice...
+
+[0:30-2:00] THE SCIENCE: Glycan Biomarkers
+${audienceData?.keyPoints[0] || 'Understanding glycan-based biological age assessment'}...
+
+[2:00-5:00] APPLICATIONS: Professional Use Cases
+${audienceData?.keyPoints[1] || 'Real-world applications in practice'}...
+
+[5:00-8:00] BENEFITS: Practice Enhancement
+${audienceData?.benefits || 'How this transforms professional outcomes'}...
+
+[8:00-10:00] IMPLEMENTATION: Getting Started
+Practical steps for integrating glycan testing into your practice...`,
+
+                email: `Subject: Enhance Your ${audience.replace('-', ' ').toUpperCase()} Practice with Precision Biological Age Testing
+
+Dear Professional,
+
+${audienceData?.keyPoints[0] || 'Glycan-based biological age testing offers unprecedented insights for professional practice.'}
+
+Key benefits for your practice:
+• ${audienceData?.keyPoints[1] || 'Enhanced treatment validation'}
+• ${audienceData?.keyPoints[2] || 'Improved client engagement'}
+• ${audienceData?.benefits || 'Competitive differentiation'}
+
+Ready to explore how biological age testing can transform your practice?
+
+Best regards,
+[Your Name]`,
+
+                blog: `# ${prompt} - A Comprehensive Guide for ${audience.replace('-', ' ').toUpperCase()} Professionals
+
+## Introduction
+- Overview of glycan-based biological age testing
+- Relevance to ${audience.replace('-', ' ')} practice
+
+## The Science Behind Glycan Testing
+- ${audienceData?.keyPoints[0] || 'Glycan biomarker fundamentals'}
+- Clinical validation and research backing
+
+## Applications in ${audience.replace('-', ' ').toUpperCase()} Practice
+- ${audienceData?.keyPoints[1] || 'Professional use cases'}
+- ${audienceData?.keyPoints[2] || 'Implementation strategies'}
+
+## Benefits and ROI
+- ${audienceData?.benefits || 'Practice enhancement opportunities'}
+- Client outcomes and satisfaction
+
+## Getting Started
+- Implementation roadmap
+- Best practices and considerations
+
+## Conclusion
+- Future implications for the profession`
+            };
+
+            return mockResponses[format] || `Mock content for ${audience} in ${format} format: ${prompt}`;
+        }
+
+        async function generateContent() {
+            const contentFormat = document.getElementById('contentFormat').value;
+            const userPrompt = document.getElementById('userPrompt').value;
+            const resultSection = document.getElementById('resultSection');
+            const resultContent = document.getElementById('resultContent');
+
+            if (!selectedAudienceType || !contentFormat || !userPrompt.trim()) {
+                alert('Please select a target audience, content format, and enter your prompt!');
+                return;
+            }
+
+            resultSection.style.display = 'block';
+            resultContent.innerHTML = '<div class="loading">Analyzing 100+ glycan research documents and generating targeted content</div>';
+
+            // Simulate processing time
+            setTimeout(() => {
+                const mockContent = generateMockContent(selectedAudienceType, contentFormat, userPrompt);
+                resultContent.innerHTML = mockContent;
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
